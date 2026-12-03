@@ -1,4 +1,5 @@
-import { WESTWOOD_BBOX, type Property } from '../data/properties'
+import { WESTWOOD_BBOX } from '../data/config'
+import type { Property } from '../types'
 
 export interface GeoResult {
   lng: number
