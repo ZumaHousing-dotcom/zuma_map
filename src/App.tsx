@@ -84,7 +84,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Zuma Housing"><span className="logo" aria-hidden="true">Z</span> Zuma Housing <em>Westwood</em></a>
+        <a className="brand" href="/" aria-label="Zuma Housing"><span className="logo" aria-hidden="true">Z</span><span className="txt">Zuma Housing</span> <em>Westwood</em></a>
         <input
           type="search" className="search" placeholder="Search name or address" aria-label="Search properties by name or address"
           value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })}

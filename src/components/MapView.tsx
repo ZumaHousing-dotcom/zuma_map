@@ -36,7 +36,7 @@ const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
   const map = useRef<mapboxgl.Map | null>(null)
   const poiMarkers = useRef<mapboxgl.Marker[]>([])
   const userMarker = useRef<mapboxgl.Marker | null>(null)
-  const first = useRef(true)
+  const appliedStyle = useRef<StyleMode>(styleMode)
   const latest = useRef({ geo: empty, selectedId, coords, onSelect, onNotice })
 
   const geo: GeoJSON.FeatureCollection = {
@@ -55,11 +55,17 @@ const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
       : empty
   }
 
+  const selData = (id: string | null): GeoJSON.FeatureCollection => {
+    const c = id ? latest.current.coords[id] : null
+    return c ? { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: [c.lng, c.lat] } }] } : empty
+  }
+
   // Sources/layers must be re-added after every style change (e.g. street <-> satellite).
   const setup = (m: mapboxgl.Map) => {
     const L = latest.current
     if (!m.getSource('props')) {
       m.addSource('props', { type: 'geojson', data: L.geo, cluster: true, clusterRadius: 48, clusterMaxZoom: 15 })
+      m.addSource('selected', { type: 'geojson', data: selData(L.selectedId) })
       m.addSource('ucla-line', { type: 'geojson', data: lineData(L.selectedId) as GeoJSON.GeoJSON })
       m.addLayer({ id: 'ucla-line', type: 'line', source: 'ucla-line', paint: { 'line-color': BRAND, 'line-width': 3, 'line-dasharray': [2, 2] } })
       m.addLayer({ id: 'clusters', type: 'circle', source: 'props', filter: ['has', 'point_count'],
@@ -68,7 +74,7 @@ const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
         layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': FONT, 'text-size': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } })
       m.addLayer({ id: 'prop-pt', type: 'circle', source: 'props', filter: ['!', ['has', 'point_count']],
         paint: { 'circle-color': BRAND, 'circle-radius': 9, 'circle-stroke-width': 3, 'circle-stroke-color': '#fff' } })
-      m.addLayer({ id: 'prop-sel', type: 'circle', source: 'props', filter: ['==', ['get', 'id'], L.selectedId ?? ''],
+      m.addLayer({ id: 'prop-sel', type: 'circle', source: 'selected',
         paint: { 'circle-color': INK, 'circle-radius': 13, 'circle-stroke-width': 4, 'circle-stroke-color': '#fff' } })
       m.addLayer({ id: 'prop-label', type: 'symbol', source: 'props', filter: ['!', ['has', 'point_count']], minzoom: 14,
         layout: { 'text-field': ['get', 'name'], 'text-font': FONT, 'text-size': 12, 'text-offset': [0, 1.6], 'text-anchor': 'top', 'text-optional': true },
@@ -79,7 +85,7 @@ const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
   useEffect(() => {
     mapboxgl.accessToken = token
     const m = new mapboxgl.Map({
-      container: el.current!, style: STYLES[styleMode], center: [UCLA.lng, UCLA.lat], zoom: 14.6, pitch: 25,
+      container: el.current!, style: STYLES[appliedStyle.current], center: [UCLA.lng, UCLA.lat], zoom: 14.6, pitch: 25,
       attributionControl: false, cooperativeGestures: false,
     })
     m.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-left')
@@ -108,12 +114,14 @@ const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
     u.innerHTML = '<span>🎓 UCLA</span>'
     new mapboxgl.Marker({ element: u }).setLngLat([UCLA.lng, UCLA.lat]).addTo(m)
     map.current = m
+    if (import.meta.env.DEV) (window as unknown as { __map: mapboxgl.Map }).__map = m
     return () => { m.remove(); map.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   useEffect(() => {
-    if (first.current) { first.current = false; return }
+    if (appliedStyle.current === styleMode) return
+    appliedStyle.current = styleMode
     map.current?.setStyle(STYLES[styleMode])
   }, [styleMode])
 
@@ -123,10 +131,10 @@ const MapView = forwardRef<MapApi, Props>(function MapView(props, ref) {
     const m = map.current
     if (!m) return
     const apply = () => {
-      if (m.getLayer('prop-sel')) m.setFilter('prop-sel', ['==', ['get', 'id'], selectedId ?? ''])
+      ;(m.getSource('selected') as mapboxgl.GeoJSONSource | undefined)?.setData(selData(selectedId))
       ;(m.getSource('ucla-line') as mapboxgl.GeoJSONSource | undefined)?.setData(lineData(selectedId) as GeoJSON.GeoJSON)
     }
-    m.isStyleLoaded() ? apply() : m.once('style.load', apply)
+    apply() // no-op until setup() has added the sources; setup() reads the latest selection itself
     const c = selectedId ? coords[selectedId] : null
     if (c) {
       const mobile = window.innerWidth < 760
