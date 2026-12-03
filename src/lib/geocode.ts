@@ -36,7 +36,7 @@ export async function geocodeProperty(p: Property, token: string): Promise<GeoRe
       mc?.address_number === 'matched' &&
       mc?.street === 'matched' &&
       ['exact', 'high'].includes(mc?.confidence) &&
-      f.properties?.address_number === number &&
+      f.properties?.context?.address?.address_number === number &&
       lng >= west && lng <= east && lat >= south && lat <= north
     return ok ? { lng, lat, placeName: f.properties.full_address ?? p.address } : null
   } catch {

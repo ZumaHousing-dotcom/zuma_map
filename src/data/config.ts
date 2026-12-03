@@ -7,7 +7,7 @@ export const properties = raw as Property[]
 export const UCLA = { name: 'UCLA', lng: -118.4452, lat: 34.0689 }
 
 /** Westwood box [west, south, east, north]: geocoder results outside it are rejected. */
-export const WESTWOOD_BBOX: [number, number, number, number] = [-118.47, 34.052, -118.425, 34.083]
+export const WESTWOOD_BBOX: [number, number, number, number] = [-118.47, 34.045, -118.425, 34.083]
 
 export const BASE_URL = (import.meta.env.VITE_ZUMA_BASE_URL as string | undefined) ?? 'https://zumahousing.com'
 

@@ -8,7 +8,7 @@ const token = process.env.MAPBOX_TOKEN || process.env.VITE_MAPBOX_TOKEN
 if (!token) { console.error('Set MAPBOX_TOKEN (public pk.* token).'); process.exit(1) }
 
 const props = JSON.parse(readFileSync(new URL('../src/data/properties.json', import.meta.url), 'utf8'))
-const [W, S, E, N] = [-118.47, 34.052, -118.425, 34.083]
+const [W, S, E, N] = [-118.47, 34.045, -118.425, 34.083]
 const out = {}
 let flagged = 0
 for (const p of props) {
@@ -19,7 +19,7 @@ for (const p of props) {
   const mc = f?.properties?.match_code
   const [lng, lat] = f?.geometry?.coordinates ?? []
   const ok = f && mc?.address_number === 'matched' && mc?.street === 'matched' &&
-    ['exact', 'high'].includes(mc.confidence) && f.properties.address_number === p.street.split(' ')[0] &&
+    ['exact', 'high'].includes(mc.confidence) && f.properties.context?.address?.address_number === p.street.split(' ')[0] &&
     lng >= W && lng <= E && lat >= S && lat <= N
   if (ok) { out[p.id] = { lng, lat, source: f.properties.full_address }; console.log('OK  ', p.address, '->', lat, lng) }
   else { flagged++; console.warn('FLAG', p.address, '- no strong match; confirm manually') }

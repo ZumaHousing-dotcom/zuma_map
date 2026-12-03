@@ -1,1 +1,57 @@
-{}
+{
+  "832-hilgard": {
+    "lng": -118.439723,
+    "lat": 34.065574,
+    "source": "832 Hilgard Avenue, Los Angeles, California 90024, United States"
+  },
+  "840-hilgard": {
+    "lng": -118.43982,
+    "lat": 34.065401,
+    "source": "840 Hilgard Avenue, Los Angeles, California 90024, United States"
+  },
+  "1515-selby": {
+    "lng": -118.437888,
+    "lat": 34.055064,
+    "source": "1515 Selby Avenue, Los Angeles, California 90024, United States"
+  },
+  "1700-malcolm": {
+    "lng": -118.436261,
+    "lat": 34.051912,
+    "source": "1700 Malcolm Avenue, Los Angeles, California 90024, United States"
+  },
+  "515-landfair": {
+    "lng": -118.450743,
+    "lat": 34.068004,
+    "source": "515 Landfair Avenue, Los Angeles, California 90024, United States"
+  },
+  "10791-ohio": {
+    "lng": -118.43877,
+    "lat": 34.05533,
+    "source": "10791 Ohio Avenue, Los Angeles, California 90024, United States"
+  },
+  "10600-wilshire": {
+    "lng": -118.433912,
+    "lat": 34.060917,
+    "source": "10600 Wilshire Boulevard, Los Angeles, California 90024, United States"
+  },
+  "10777-ashton": {
+    "lng": -118.438586,
+    "lat": 34.059258,
+    "source": "10777 Ashton Avenue, Los Angeles, California 90024, United States"
+  },
+  "655-kelton": {
+    "lng": -118.453078,
+    "lat": 34.065113,
+    "source": "655 Kelton Avenue, Los Angeles, California 90024, United States"
+  },
+  "1707-kelton": {
+    "lng": -118.44111,
+    "lat": 34.05111,
+    "source": "1707 Kelton Avenue, Los Angeles, California 90024, United States"
+  },
+  "1709-kelton": {
+    "lng": -118.440993,
+    "lat": 34.051184,
+    "source": "1709 Kelton Avenue, Los Angeles, California 90024, United States"
+  }
+}
